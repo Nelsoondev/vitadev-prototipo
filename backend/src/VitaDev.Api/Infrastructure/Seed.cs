@@ -7,7 +7,29 @@ namespace VitaDev.Api.Infrastructure;
 /// <summary>Crea el esquema y carga los datos ficticios de la sección 7 de la especificación.</summary>
 public static class Seed
 {
+    private const long InitLockKey = 727274;
+
     public static async Task InitializeAsync(AppDbContext db, bool recreate = false)
+    {
+        // Varias instancias pueden arrancar a la vez (p. ej. Vercel): se serializa la inicialización con un
+        // bloqueo asesor de Postgres sobre una conexión fija, para que solo una cree el esquema y siembre.
+        if (!db.Database.IsNpgsql())
+        {
+            await InitializeCoreAsync(db, recreate);
+            return;
+        }
+
+        await db.Database.OpenConnectionAsync();
+        try
+        {
+            await db.Database.ExecuteSqlRawAsync($"SELECT pg_advisory_lock({InitLockKey});");
+            try { await InitializeCoreAsync(db, recreate); }
+            finally { await db.Database.ExecuteSqlRawAsync($"SELECT pg_advisory_unlock({InitLockKey});"); }
+        }
+        finally { await db.Database.CloseConnectionAsync(); }
+    }
+
+    private static async Task InitializeCoreAsync(AppDbContext db, bool recreate)
     {
         if (db.Database.IsNpgsql())
         {
