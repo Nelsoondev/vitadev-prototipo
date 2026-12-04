@@ -1,0 +1,20 @@
+# Blueprint de Render: API ASP.NET Core (.NET 10) en contenedor Docker.
+services:
+  - type: web
+    name: vitadev-api
+    runtime: docker
+    region: virginia            # misma región que Supabase (us-east-1)
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: Database__Provider
+        value: Postgres
+      - key: ConnectionStrings__Db   # cadena del Session Pooler de Supabase
+        sync: false
+      - key: Jwt__Key
+        generateValue: true
+      - key: Cors__Origins          # p. ej. https://vitadev.vercel.app,*.vercel.app
+        sync: false

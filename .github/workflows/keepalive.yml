@@ -1,0 +1,14 @@
+# Mantiene despierta la API en el plan gratuito de Render durante el horario de demostración (Lima, 8:00–22:00).
+name: Keep API warm
+
+on:
+  schedule:
+    - cron: '*/10 13-23,0-3 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    if: ${{ vars.API_URL != '' }}
+    steps:
+      - run: curl -fsS --retry 3 --max-time 60 "${{ vars.API_URL }}/health"

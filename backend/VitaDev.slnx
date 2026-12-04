@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VitaDev.Api/VitaDev.Api.csproj" />
+    <Project Path="src/VitaDev.Domain/VitaDev.Domain.csproj" />
+  </Folder>
+</Solution>
